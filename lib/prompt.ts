@@ -1,4 +1,4 @@
-// System prompt + JSON schema for the food-analysis request.
+// System prompt + JSON schema for the food-analysis request (Google Gemini).
 // Kept separate so it's easy to tune without touching the route handler.
 
 export const ANALYSIS_SYSTEM_PROMPT = `あなたは管理栄養士です。ユーザーが撮影した食事の写真を見て、写っている料理・食品を特定し、各品目の推定量とカロリー・栄養素を見積もってください。
@@ -15,33 +15,25 @@ export const ANALYSIS_SYSTEM_PROMPT = `あなたは管理栄養士です。ユ�
 export const ANALYSIS_USER_TEXT =
   "この写真の食事を分析して、品目ごとのカロリーと栄養素（たんぱく質・脂質・炭水化物・食物繊維・食塩相当量）を推定してください。";
 
-// JSON schema for structured output. Note structured-output schemas must set
-// additionalProperties:false and list every property in `required`; numeric and
-// string constraints (min/max/minLength) are NOT supported, so they are omitted.
+// JSON schema for Gemini structured output (responseSchema). Gemini uses
+// OpenAPI-style uppercase type names and does NOT support additionalProperties.
 export const ANALYSIS_SCHEMA = {
-  type: "object",
+  type: "OBJECT",
   properties: {
-    isFood: {
-      type: "boolean",
-      description: "写真に食べ物が写っているか",
-    },
+    isFood: { type: "BOOLEAN" },
     items: {
-      type: "array",
-      description: "特定した料理・食品の一覧",
+      type: "ARRAY",
       items: {
-        type: "object",
+        type: "OBJECT",
         properties: {
-          name: { type: "string", description: "料理名・食品名（日本語）" },
-          quantity: {
-            type: "string",
-            description: "推定量（例: 茶碗1杯 (約150g)）",
-          },
-          calories: { type: "number", description: "エネルギー(kcal)" },
-          protein: { type: "number", description: "たんぱく質(g)" },
-          fat: { type: "number", description: "脂質(g)" },
-          carbs: { type: "number", description: "炭水化物(g)" },
-          fiber: { type: "number", description: "食物繊維(g)" },
-          salt: { type: "number", description: "食塩相当量(g)" },
+          name: { type: "STRING" },
+          quantity: { type: "STRING" },
+          calories: { type: "NUMBER" },
+          protein: { type: "NUMBER" },
+          fat: { type: "NUMBER" },
+          carbs: { type: "NUMBER" },
+          fiber: { type: "NUMBER" },
+          salt: { type: "NUMBER" },
         },
         required: [
           "name",
@@ -53,16 +45,21 @@ export const ANALYSIS_SCHEMA = {
           "fiber",
           "salt",
         ],
-        additionalProperties: false,
+        propertyOrdering: [
+          "name",
+          "quantity",
+          "calories",
+          "protein",
+          "fat",
+          "carbs",
+          "fiber",
+          "salt",
+        ],
       },
     },
-    confidence: {
-      type: "string",
-      enum: ["high", "medium", "low"],
-      description: "推定の確からしさ",
-    },
-    note: { type: "string", description: "ユーザー向けの短い補足（日本語）" },
+    confidence: { type: "STRING", enum: ["high", "medium", "low"] },
+    note: { type: "STRING" },
   },
   required: ["isFood", "items", "confidence", "note"],
-  additionalProperties: false,
+  propertyOrdering: ["isFood", "items", "confidence", "note"],
 } as const;

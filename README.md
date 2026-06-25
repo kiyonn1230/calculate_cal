@@ -1,6 +1,6 @@
 # カロリースナップ 🍽️
 
-食事の写真を撮るだけで、AI（Claude Vision）が料理を判別し、カロリーと栄養素（PFC・食物繊維・食塩）を自動で推定・記録する「あすけん」風の Web アプリです。
+食事の写真を撮るだけで、AI（Google Gemini Vision）が料理を判別し、カロリーと栄養素（PFC・食物繊維・食塩）を自動で推定・記録する「あすけん」風の Web アプリです。Gemini API の無料枠で運用できます。
 
 ## 主な機能
 
@@ -15,7 +15,7 @@
 
 - [Next.js](https://nextjs.org/)（App Router）+ TypeScript
 - Tailwind CSS v4
-- [Anthropic Claude](https://www.anthropic.com/) Vision API（`claude-opus-4-8`、構造化JSON出力）
+- [Google Gemini](https://ai.google.dev/) Vision API（`gemini-2.5-flash`、構造化JSON出力、無料枠あり）
 
 ## セットアップ
 
@@ -27,17 +27,17 @@ npm install
 
 ### 2. API キーの設定
 
-[Anthropic Console](https://console.anthropic.com/) で API キーを取得し、`.env.local` を作成します。
+[Google AI Studio](https://aistudio.google.com/apikey) で**無料**の API キーを取得し、`.env.local` を作成します。
 
 ```bash
 cp .env.example .env.local
-# .env.local を編集して ANTHROPIC_API_KEY を設定
+# .env.local を編集して GEMINI_API_KEY を設定
 ```
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...
-# 任意: モデルを変更する場合
-# ANTHROPIC_MODEL=claude-opus-4-8
+GEMINI_API_KEY=AIza...
+# 任意: モデルを変更する場合（gemini-2.0-flash なども可）
+# GEMINI_MODEL=gemini-2.5-flash
 ```
 
 > API キーが未設定でもアプリは起動しますが、写真分析の実行時にエラーメッセージが表示されます。
@@ -61,14 +61,14 @@ npm start
 
 1. ブラウザで写真を選択/撮影 → クライアント側で 1024px に縮小（`lib/image.ts`）
 2. base64 にして `/api/analyze`（`app/api/analyze/route.ts`）へ送信
-3. サーバーが Claude Vision に画像を渡し、`output_config.format` の JSON スキーマで構造化された栄養データを取得
+3. サーバーが Gemini Vision に画像を渡し、`responseSchema`（JSON スキーマ）で構造化された栄養データを取得
 4. 結果を画面で確認・編集して記録、`localStorage` に保存
 
 ## ディレクトリ構成
 
 ```
 app/
-  api/analyze/route.ts   # Claude Vision を呼ぶ API ルート
+  api/analyze/route.ts   # Gemini Vision を呼ぶ API ルート
   page.tsx               # メイン画面（ダッシュボード）
   layout.tsx, globals.css
 components/
@@ -88,4 +88,5 @@ lib/
 ## 注意事項
 
 - カロリー・栄養素は AI による**推定値**であり、正確な数値を保証するものではありません。医療・治療目的での利用は避けてください。
-- 写真は分析のため Anthropic API に送信されます。
+- 写真は分析のため Google Gemini API に送信されます。
+- Gemini の無料枠にはレート上限（1分あたりのリクエスト数など）があります。個人利用なら通常は問題ありません。
